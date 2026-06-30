@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneID — Smart ID Wallet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#B8860A;
+  --gold2:#D4A017;
+  --goldd:rgba(184,134,10,.13);
+  --goldb:rgba(184,134,10,.25);
+  --ink:#1c1c24;
+  --mid:#4a4a5a;
+  --sil:#7a7a90;
+  --rule:#dddde8;
+  --bg:#f2f1ed;        /* warm off-white */
+  --bg2:#eae9e3;       /* slightly deeper */
+  --card:#ffffff;
+  --card2:#f7f6f1;
+  --wh:#ffffff;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);overflow-x:hidden;}
+
+/* ── AMBIENT GRID ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(184,134,10,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(184,134,10,.04) 1px,transparent 1px);
+  background-size:52px 52px;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.vis{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* ── SHARED ── */
+.ey{font-size:.6rem;font-weight:700;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:.7rem;}
+.hdl{font-family:'Cormorant Garamond',serif;font-weight:300;line-height:1.07;color:var(--ink);}
+.hdl em{color:var(--gold);font-style:italic;}
+.sub{font-size:.88rem;color:var(--sil);line-height:1.8;font-weight:300;}
+.gline{width:36px;height:2px;background:var(--gold);margin:1.2rem 0;}
+section{position:relative;z-index:1;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.85rem 3rem;
+  background:rgba(242,241,237,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--rule);
+}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;}
+.nav-logo span{color:var(--gold);font-weight:600;}
+.nav-links{display:flex;gap:2rem;}
+.nav-links a{font-size:.68rem;letter-spacing:.1em;color:var(--sil);text-decoration:none;transition:color .3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-cta{font-size:.68rem;letter-spacing:.08em;background:var(--gold);border:none;color:#fff;padding:.45rem 1.2rem;border-radius:100px;text-decoration:none;transition:all .3s;}
+.nav-cta:hover{background:var(--gold2);}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:7rem 2rem 4rem;text-align:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(184,134,10,.08) 0%,transparent 70%);
+}
+.hero-inner{max-width:820px;}
+.hero-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(5rem,13vw,10rem);font-weight:300;letter-spacing:-.03em;line-height:1;animation:fadeUp 1s ease both;}
+.hero-logo span{color:var(--gold);font-weight:600;}
+.hero-tag{font-size:.68rem;letter-spacing:.45em;color:var(--sil);animation:fadeUp 1s .2s ease both;margin-top:.3rem;}
+.hero-line{width:1px;height:40px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);margin:.8rem auto;animation:fadeUp 1s .35s ease both;}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3vw,1.9rem);font-weight:300;color:var(--mid);line-height:1.6;animation:fadeUp 1s .5s ease both;}
+.hero-tagline em{color:var(--gold);font-style:normal;font-weight:400;}
+.hero-pills{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:2.5rem;animation:fadeUp 1s .7s ease both;}
+.pill{font-size:.63rem;letter-spacing:.08em;background:var(--wh);border:1px solid var(--rule);border-radius:100px;padding:.48rem 1rem;color:var(--mid);box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.hero-scroll{margin-top:3.5rem;font-size:.6rem;letter-spacing:.3em;color:var(--sil);animation:fadeUp 1s 1.2s ease both,spulse 2s 2s ease-in-out infinite;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* ── DEVICE SECTION ── */
+#device-section{
+  padding:6rem 2rem;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+}
+.dev-layout{
+  display:grid;grid-template-columns:1fr 280px 1fr;
+  gap:3rem;align-items:center;max-width:1100px;width:100%;
+}
+
+/* ── 3D DEVICE ── */
+.scene{perspective:1300px;perspective-origin:50% 45%;display:flex;justify-content:center;}
+.dev3d{
+  width:180px;height:310px;
+  transform-style:preserve-3d;
+  transform:rotateX(5deg) rotateY(-18deg);
+  animation:autospin 13s ease-in-out infinite;
+  position:relative;cursor:grab;
+}
+.dev3d:active{cursor:grabbing;}
+.dev3d.dragging{animation-play-state:paused;}
+@keyframes autospin{
+  0%{transform:rotateX(5deg) rotateY(-22deg)}
+  25%{transform:rotateX(3deg) rotateY(0deg)}
+  50%{transform:rotateX(5deg) rotateY(22deg)}
+  75%{transform:rotateX(3deg) rotateY(0deg)}
+  100%{transform:rotateX(5deg) rotateY(-22deg)}
+}
+.dface{position:absolute;backface-visibility:hidden;}
+
+/* FRONT */
+.dfront{
+  width:180px;height:310px;
+  background:linear-gradient(158deg,#1d1d23,#0e0e14,#080810);
+  border-radius:24px;border:1px solid #2d2d38;
+  transform:translateZ(7px);overflow:hidden;
+  box-shadow:0 0 50px rgba(184,134,10,.15),0 30px 60px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.dsbar{height:24px;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(0,0,0,.5);}
+.dsdot{width:5px;height:5px;border-radius:50%;background:#1e1e24;}
+.dscam{width:8px;height:8px;border-radius:50%;background:#181820;border:1.5px solid #2a2a2a;}
+.dsfid{width:14px;height:14px;border-radius:3px;border:1.5px solid rgba(184,134,10,.5);animation:fp 3s ease-in-out infinite;}
+@keyframes fp{0%,100%{border-color:rgba(184,134,10,.4)}50%{border-color:var(--gold);box-shadow:0 0 7px rgba(184,134,10,.5)}}
+.dscr{padding:6px 8px;background:#0c0c11;height:calc(100% - 24px);display:flex;flex-direction:column;gap:3px;}
+.dstbar{display:flex;justify-content:space-between;font-size:6px;color:#444;margin-bottom:1px;}
+.dslogo{font-family:'Cormorant Garamond',serif;font-size:10px;color:#B8860A;text-align:center;}
+.dvbadge{background:rgba(184,134,10,.1);border:1px solid rgba(184,134,10,.3);border-radius:5px;padding:3px 5px;display:flex;align-items:center;gap:3px;font-size:6px;color:#B8860A;margin-bottom:2px;}
+.dvdot{width:4px;height:4px;border-radius:50%;background:#4caf50;}
+.dcard{border-radius:6px;padding:4px 6px;display:flex;align-items:center;gap:4px;font-size:5.5px;margin-bottom:2px;position:relative;overflow:hidden;transition:box-shadow .3s;}
+.dcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent);}
+.dc-mk{background:linear-gradient(135deg,#0f2744,#071a30);color:#6aaee8;}
+.dc-vi{background:linear-gradient(135deg,#0f0f60,#07073a);color:#9090ff;}
+.dc-mc{background:linear-gradient(135deg,#3a0f0f,#200808);color:#ff9090;}
+.dc-dl{background:linear-gradient(135deg,#0f300f,#071f07);color:#90cc90;}
+.dc-st{background:linear-gradient(135deg,#2a0f3a,#1a071f);color:#cc90ff;}
+.dc-me{background:linear-gradient(135deg,#300f30,#1f071f);color:#ff90cc;}
+.dci{font-size:8px;flex-shrink:0;}
+.dcl{flex:1;font-size:5.5px;line-height:1.4;}
+.dcl strong{display:block;font-size:6px;font-weight:600;}
+.dcard.lit{box-shadow:0 0 10px rgba(184,134,10,.4);border:1px solid rgba(184,134,10,.45);}
+
+/* BACK */
+.dback{
+  width:180px;height:310px;
+  background:linear-gradient(158deg,#131318,#08080e);
+  border-radius:24px;border:1px solid #1e1e26;
+  transform:rotateY(180deg) translateZ(7px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  position:relative;overflow:hidden;
+}
+/* magnet ring visual on back */
+.magnet-ring{
+  width:50px;height:50px;border-radius:50%;
+  border:2px solid rgba(184,134,10,.5);
+  position:relative;display:flex;align-items:center;justify-content:center;
+  animation:magpulse 3s ease-in-out infinite;
+}
+.magnet-ring::before{
+  content:'';position:absolute;width:34px;height:34px;border-radius:50%;
+  border:1.5px dashed rgba(184,134,10,.3);animation:magspin 8s linear infinite;
+}
+.magnet-ring::after{
+  content:'';position:absolute;width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,134,10,.4),rgba(184,134,10,.1));
+}
+@keyframes magpulse{0%,100%{box-shadow:0 0 0 0 rgba(184,134,10,0)}50%{box-shadow:0 0 0 10px rgba(184,134,10,.08)}}
+@keyframes magspin{to{transform:rotate(360deg)}}
+.dblogo{font-family:'Cormorant Garamond',serif;font-size:18px;color:#B8860A;font-weight:300;}
+.dbtag{font-size:6px;letter-spacing:.22em;color:#555;}
+.dbmat{font-size:6px;color:#333;letter-spacing:.08em;text-align:center;line-height:1.8;}
+.dbnfc{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(184,134,10,.3);display:flex;align-items:center;justify-content:center;font-size:14px;animation:np 2.5s ease-in-out infinite;}
+@keyframes np{0%,100%{box-shadow:0 0 0 0 rgba(184,134,10,0)}50%{box-shadow:0 0 0 8px rgba(184,134,10,.07)}}
+
+/* SIDES */
+.dsr{width:14px;height:310px;background:linear-gradient(180deg,#1c1c24,#0e0e14,#1c1c24);position:absolute;top:0;right:0;transform:rotateY(90deg) translateZ(90px);border-radius:0 3px 3px 0;display:flex;align-items:center;justify-content:center;}
+.dgbtn{width:7px;height:32px;border-radius:3px;background:linear-gradient(180deg,rgba(184,134,10,.2),#B8860A,rgba(184,134,10,.2));border:1px solid rgba(184,134,10,.4);box-shadow:0 0 8px rgba(184,134,10,.25);}
+.dsl{width:14px;height:310px;background:linear-gradient(180deg,#1c1c24,#0e0e14,#1c1c24);position:absolute;top:0;left:0;transform:rotateY(-90deg) translateZ(90px);border-radius:3px 0 0 3px;}
+.dsb{width:180px;height:14px;background:linear-gradient(90deg,#1c1c24,#0e0e14,#1c1c24);position:absolute;bottom:0;left:0;transform:rotateX(-90deg) translateZ(155px);border-radius:0 0 3px 3px;display:flex;align-items:center;justify-content:center;gap:7px;}
+.dusbc{width:19px;height:6px;border-radius:2px;background:#111;border:1px solid #2a2a2a;}
+.dspk{width:2.5px;height:2.5px;border-radius:50%;background:#252525;}
+.dst{width:180px;height:14px;background:linear-gradient(90deg,#1c1c24,#0e0e14,#1c1c24);position:absolute;top:0;left:0;transform:rotateX(90deg) translateZ(155px);border-radius:3px 3px 0 0;}
+
+.devshadow{width:130px;height:14px;background:radial-gradient(ellipse,rgba(184,134,10,.15) 0%,transparent 70%);margin:16px auto 0;filter:blur(6px);animation:dsh 13s ease-in-out infinite;}
+@keyframes dsh{0%,100%{transform:scaleX(.85);opacity:.6}25%,75%{transform:scaleX(1.1);opacity:.9}50%{transform:scaleX(.85);opacity:.6}}
+
+/* feature tiles */
+.fpanel{display:flex;flex-direction:column;gap:.5rem;}
+.fp-l{align-items:flex-end;text-align:right;}
+.fp-r{align-items:flex-start;text-align:left;}
+.ftile{display:flex;align-items:center;gap:.7rem;padding:.7rem .95rem;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:all .3s;max-width:280px;background:transparent;}
+.fp-l .ftile{flex-direction:row-reverse;}
+.ftile:hover,.ftile.on{background:var(--card);border-color:rgba(184,134,10,.4);box-shadow:0 4px 18px rgba(184,134,10,.1);}
+.fic{width:36px;height:36px;border-radius:9px;background:var(--card2);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;transition:all .3s;}
+.ftile.on .fic{background:rgba(184,134,10,.1);border-color:rgba(184,134,10,.4);}
+.fttl{font-size:.76rem;font-weight:600;color:var(--ink);transition:color .3s;}
+.ftile.on .fttl{color:var(--gold);}
+.fdsc{font-size:.62rem;color:var(--sil);margin-top:.15rem;line-height:1.4;}
+
+/* spec strip */
+.specstrip{display:flex;gap:1.5rem;justify-content:center;align-items:center;padding:1rem 0;flex-wrap:wrap;}
+.sps{font-size:.6rem;letter-spacing:.12em;color:var(--sil);display:flex;align-items:center;gap:.35rem;}
+.sps span{color:var(--gold);font-weight:600;}
+.spd{width:1px;height:10px;background:var(--rule);}
+
+/* ── SECTION BASE ── */
+.section-wrap{max-width:960px;margin:0 auto;text-align:center;}
+.section-2col{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.pad{padding:5rem 2rem;}
+.pad-alt{padding:5rem 2rem;background:var(--bg2);}
+
+/* ── HOW IT WORKS ── */
+.steps-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;align-items:start;margin-top:2rem;}
+.step-col{display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;}
+.step-n{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:rgba(184,134,10,.25);font-weight:300;line-height:1;}
+.step-ico{font-size:1.7rem;}
+.step-ttl{font-size:.75rem;font-weight:600;color:var(--ink);}
+.step-dsc{font-size:.63rem;color:var(--sil);line-height:1.55;}
+.step-arr{display:flex;align-items:center;justify-content:center;padding-top:2rem;color:rgba(184,134,10,.35);font-size:1.2rem;}
+
+/* ── STORE ── */
+.store-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem;}
+.sc{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1.3rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;transition:all .35s;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.sc:hover{border-color:rgba(184,134,10,.4);transform:translateY(-4px);box-shadow:0 8px 24px rgba(184,134,10,.1);}
+.sc-ico{font-size:1.8rem;}
+.sc-name{font-size:.76rem;font-weight:600;color:var(--ink);}
+.sc-desc{font-size:.62rem;color:var(--sil);line-height:1.5;text-align:center;}
+.sc-badge{font-size:.52rem;letter-spacing:.12em;background:rgba(184,134,10,.08);border:1px solid rgba(184,134,10,.2);border-radius:100px;padding:.2rem .6rem;color:var(--gold);}
+
+/* ── SECURITY ── */
+.sec-list{list-style:none;margin-top:1.5rem;display:flex;flex-direction:column;gap:.9rem;}
+.sec-item{display:flex;gap:.9rem;align-items:flex-start;}
+.seico{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.sett{font-size:.8rem;font-weight:600;color:var(--ink);}
+.setd{font-size:.68rem;color:var(--sil);line-height:1.55;margin-top:.15rem;}
+.sec-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.2rem;}
+.sbadge{font-size:.6rem;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:.3rem .7rem;color:var(--mid);}
+/* map */
+.map-box{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:1.2rem;box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.map-inner{width:100%;height:200px;background:linear-gradient(135deg,#0e1a0e,#0a140a);border-radius:12px;position:relative;overflow:hidden;}
+.mgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,180,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,0,.05) 1px,transparent 1px);background-size:26px 26px;}
+.mroad-h{position:absolute;height:2px;background:rgba(255,255,255,.05);}
+.mroad-v{position:absolute;width:2px;background:rgba(255,255,255,.05);}
+.mpin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+.mring{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,80,80,.4);display:flex;align-items:center;justify-content:center;animation:pp 2s ease-in-out infinite;}
+@keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(255,80,80,0)}50%{box-shadow:0 0 0 14px rgba(255,80,80,.07)}}
+.mdot{width:13px;height:13px;border-radius:50%;background:#ff4444;box-shadow:0 0 8px rgba(255,68,68,.5);}
+.mlabel{text-align:center;margin-top:.8rem;font-size:.62rem;color:var(--sil);}
+.mlabel strong{color:var(--gold);display:block;font-size:.7rem;margin-bottom:.1rem;}
+
+/* ── EMERGENCY SOS — REDESIGNED ── */
+#sos{padding:5rem 2rem;}
+.sos-wrap{max-width:960px;margin:0 auto;}
+.sos-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;margin-top:2rem;}
+
+/* SOS button visual */
+.sos-button-demo{
+  display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  background:var(--card);border:1px solid var(--rule);border-radius:20px;
+  padding:2.5rem 2rem;box-shadow:0 4px 16px rgba(0,0,0,.06);
+}
+.sos-btn{
+  width:100px;height:100px;border-radius:50%;
+  background:linear-gradient(145deg,#e53935,#b71c1c);
+  border:4px solid rgba(229,57,53,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:1.8rem;cursor:pointer;
+  box-shadow:0 0 0 8px rgba(229,57,53,.08),0 8px 24px rgba(229,57,53,.25);
+  animation:sosglow 2.5s ease-in-out infinite;
+  transition:transform .2s;
+  color:#fff;
+}
+.sos-btn:hover{transform:scale(1.05);}
+@keyframes sosglow{
+  0%,100%{box-shadow:0 0 0 8px rgba(229,57,53,.08),0 8px 24px rgba(229,57,53,.2)}
+  50%{box-shadow:0 0 0 16px rgba(229,57,53,.04),0 8px 32px rgba(229,57,53,.35)}
+}
+.sos-btn-label{font-size:.65rem;font-weight:700;letter-spacing:.2em;color:#c62828;margin-top:.2rem;}
+.sos-btn-hint{font-size:.6rem;color:var(--sil);text-align:center;line-height:1.6;}
+
+.sos-call-card{
+  background:linear-gradient(135deg,#fff5f5,#fff0f0);
+  border:1.5px solid rgba(229,57,53,.2);border-radius:14px;padding:1.2rem;
+  display:flex;flex-direction:column;gap:.6rem;width:100%;
+}
+.sos-call-top{display:flex;align-items:center;gap:.8rem;}
+.sos-call-icon{font-size:1.6rem;}
+.sos-call-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:#c62828;}
+.sos-call-sub{font-size:.6rem;color:#e53935;letter-spacing:.1em;font-weight:600;}
+.sos-call-status{font-size:.65rem;color:#888;display:flex;align-items:center;gap:.4rem;}
+.sos-status-dot{width:6px;height:6px;border-radius:50%;background:#4caf50;animation:blink 1s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* SOS info cards right */
+.sos-info-col{display:flex;flex-direction:column;gap:1rem;}
+.sos-card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1.2rem 1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.sos-card-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;}
+.sos-card-ico{font-size:1.3rem;}
+.sos-card-ttl{font-size:.8rem;font-weight:600;color:var(--ink);}
+.sos-card-body{font-size:.7rem;color:var(--sil);line-height:1.65;}
+.sos-card.red{border-color:rgba(229,57,53,.2);background:linear-gradient(135deg,#fff8f8,#fff5f5);}
+.sos-card.red .sos-card-ttl{color:#c62828;}
+.sos-badge-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem;}
+.sos-badge{font-size:.57rem;letter-spacing:.1em;background:rgba(229,57,53,.07);border:1px solid rgba(229,57,53,.18);border-radius:100px;padding:.2rem .6rem;color:#c62828;}
+
+/* ── MAGNET SECTION ── */
+#magnet{padding:5rem 2rem;background:var(--bg2);}
+.mag-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:960px;margin:0 auto;}
+.mag-visual{
+  display:flex;flex-direction:column;align-items:center;gap:2rem;
+  position:relative;
+}
+/* floating phone + oneid snapping */
+.mag-phone{
+  width:140px;height:240px;
+  background:linear-gradient(145deg,#1a1a20,#111115);
+  border-radius:22px;border:1px solid #333;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+  display:flex;align-items:center;justify-content:flex-end;
+  padding-right:0;position:relative;
+  animation:phoneFloat 4s ease-in-out infinite;
+}
+@keyframes phoneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* magsafe ring on phone */
+.mag-phone-ring{
+  position:absolute;right:0;top:50%;transform:translate(50%,-50%);
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid rgba(184,134,10,.5);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(184,134,10,.05);
+}
+.mag-phone-ring::before{
+  content:'';width:42px;height:42px;border-radius:50%;
+  border:1.5px dashed rgba(184,134,10,.3);position:absolute;
+  animation:magspin 6s linear infinite;
+}
+.mag-phone-ring::after{
+  content:'🔵';font-size:.8rem;
+}
+/* oneid snapped to phone */
+.mag-oneid{
+  position:absolute;right:-28px;top:50%;transform:translateY(-50%);
+  width:28px;height:80px;
+  background:linear-gradient(145deg,#1d1d22,#0a0a0d);
+  border-radius:6px;border:1px solid rgba(184,134,10,.4);
+  box-shadow:0 0 20px rgba(184,134,10,.2),-4px 0 12px rgba(184,134,10,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.45rem;color:rgba(184,134,10,.8);writing-mode:vertical-rl;
+  letter-spacing:.15em;
+}
+.mag-label{
+  font-size:.58rem;letter-spacing:.15em;color:var(--gold);font-weight:600;
+  text-align:center;margin-top:.5rem;
+}
+.mag-arrows{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:.2rem;
+  font-size:.9rem;opacity:.6;color:var(--gold);
+  animation:magarrows 2s ease-in-out infinite;
+}
+@keyframes magarrows{0%,100%{opacity:.4;transform:translate(-50%,-50%) scale(.95)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.05)}}
+
+/* ── SPECS ── */
+.spec-table{margin-top:1.2rem;}
+.spec-row{display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--rule);}
+.spec-row:last-child{border-bottom:none;}
+.spk{font-size:.7rem;color:var(--sil);letter-spacing:.06em;}
+.spv{font-size:.74rem;font-weight:500;color:var(--ink);}
+.spv.g{color:var(--gold);font-weight:600;}
+.color-opts{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem;}
+.copt{display:flex;align-items:center;gap:1rem;}
+.cswatch{width:52px;height:72px;border-radius:10px;border:1px solid var(--rule);position:relative;overflow:hidden;transition:all .3s;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.cswatch:hover{transform:scale(1.06);}
+.sw-mk{background:linear-gradient(160deg,#1a1a1f,#0a0a0e);}
+.sw-sg{background:linear-gradient(160deg,#2a2a32,#181820);}
+.sw-cg{background:linear-gradient(160deg,#c8920c,#8b6400);}
+.sw-shine{position:absolute;top:0;left:0;right:0;height:38%;background:linear-gradient(180deg,rgba(255,255,255,.1),transparent);}
+.cname{font-size:.76rem;font-weight:500;color:var(--ink);}
+.csub{font-size:.62rem;color:var(--sil);margin-top:.1rem;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.4rem;}
+.tcard{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:.9rem 1rem;display:flex;align-items:center;gap:.7rem;transition:border-color .3s;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.tcard:hover{border-color:rgba(184,134,10,.4);}
+.tico{font-size:1.3rem;}
+.tname{font-size:.73rem;font-weight:600;color:var(--ink);}
+.tdesc{font-size:.6rem;color:var(--sil);margin-top:.1rem;}
+
+/* ── CTA ── */
+#cta{
+  padding:7rem 2rem;text-align:center;
+  background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(184,134,10,.08) 0%,transparent 70%);
+}
+.cta-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,6.5rem);font-weight:300;line-height:1.05;}
+.cta-logo em{color:var(--gold);font-style:italic;}
+.cta-tag{font-size:.68rem;letter-spacing:.35em;color:var(--sil);margin-top:1rem;}
+.cta-pills{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;}
+.cpill{background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:.48rem 1.1rem;font-size:.63rem;letter-spacing:.08em;color:var(--mid);box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.cta-contact{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);font-weight:300;margin-top:3rem;}
+.cta-web{font-size:.65rem;letter-spacing:.3em;color:var(--sil);margin-top:.4rem;}
+
+footer{
+  padding:1.5rem 3rem;border-top:1px solid var(--rule);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.6rem;color:var(--sil);background:var(--bg2);
+}
+footer span{color:var(--gold);font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">One<span>ID</span></div>
+  <div class="nav-links">
+    <a href="#device-section">Features</a>
+    <a href="#hiw">How It Works</a>
+    <a href="#sos">Emergency SOS</a>
+    <a href="#magnet">MagSafe</a>
+    <a href="#specs">Specs</a>
+  </div>
+  <a class="nav-cta" href="#cta">Get OneID</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">One<span>ID</span></div>
+    <div class="hero-tag">S M A R T &nbsp; I D &nbsp; W A L L E T</div>
+    <div class="hero-line"></div>
+    <div class="hero-tagline">One Wallet. All Access.<br><em>Secure. Smart. Seamless.</em></div>
+    <div class="hero-pills">
+      <div class="pill">🔐 Face ID Security</div>
+      <div class="pill">📡 NFC Tap-to-Pay</div>
+      <div class="pill">🪪 All-in-One Cards</div>
+      <div class="pill">🔋 7-Day Battery</div>
+      <div class="pill">🚨 Emergency SOS → 999</div>
+      <div class="pill">🧲 Magnetic Back</div>
+    </div>
+    <div class="hero-scroll">↓ &nbsp; SCROLL TO EXPLORE</div>
+  </div>
+</section>
+
+<!-- ══ 3D DEVICE + FEATURES ══ -->
+<section id="device-section" class="pad">
+  <div class="dev-layout">
+
+    <!-- LEFT -->
+    <div class="fpanel fp-l reveal d1">
+      <div class="ftile on" data-c="dc-mk"><div class="fic">🪪</div><div><div class="fttl">MyKad Digital ID</div><div class="fdsc">National identity, offline verifiable</div></div></div>
+      <div class="ftile" data-c="dc-vi"><div class="fic">💳</div><div><div class="fttl">NFC Tap-to-Pay</div><div class="fdsc">VISA, Mastercard, contactless</div></div></div>
+      <div class="ftile" data-c="face"><div class="fic">🔐</div><div><div class="fttl">Face ID Unlock</div><div class="fdsc">Liveness detection, on-device only</div></div></div>
+      <div class="ftile" data-c="dc-dl"><div class="fic">🚗</div><div><div class="fttl">Driving License</div><div class="fdsc">JPJ-accepted digital Class D</div></div></div>
+      <div class="ftile" data-c="dc-st"><div class="fic">🎓</div><div><div class="fttl">Student ID</div><div class="fdsc">UiTM, UTM, UM institutions</div></div></div>
+    </div>
+
+    <!-- 3D DEVICE -->
+    <div class="reveal d2" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="scene">
+        <div class="dev3d" id="dev">
+          <div class="dface dfront">
+            <div class="dsbar"><div class="dsdot"></div><div class="dscam"></div><div class="dsfid"></div><div class="dsdot"></div></div>
+            <div class="dscr">
+              <div class="dstbar"><span>9:41 AM</span><span>▲ 100%</span></div>
+              <div class="dslogo">OneID</div>
+              <div class="dvbadge"><div class="dvdot"></div>Face ID ✓ Verified</div>
+              <div class="dcard dc-mk" id="dc-mk"><div class="dci">🇲🇾</div><div class="dcl"><strong>MyKad</strong>Identity Card</div></div>
+              <div class="dcard dc-vi" id="dc-vi"><div class="dci">💳</div><div class="dcl"><strong>VISA</strong>···· 1234</div></div>
+              <div class="dcard dc-mc" id="dc-mc"><div class="dci">🔴</div><div class="dcl"><strong>Mastercard</strong>···· 5678</div></div>
+              <div class="dcard dc-dl" id="dc-dl"><div class="dci">🚗</div><div class="dcl"><strong>Driving License</strong>D B2</div></div>
+              <div class="dcard dc-st" id="dc-st"><div class="dci">🎓</div><div class="dcl"><strong>Student ID</strong>UiTM</div></div>
+              <div class="dcard dc-me" id="dc-me"><div class="dci">🏥</div><div class="dcl"><strong>Medical Card</strong>MySejahtera</div></div>
+            </div>
+          </div>
+          <div class="dface dback">
+            <div class="dblogo">OneID</div>
+            <div class="dbtag">SMART ID WALLET</div>
+            <div class="magnet-ring"></div>
+            <div class="dbnfc">📡</div>
+            <div class="dbmat">Aluminium · Vegan Leather<br>Magnetic Back</div>
+            <div style="font-size:6px;color:#333;letter-spacing:.1em;margin-top:4px;">CE &nbsp; FC &nbsp; ⊠</div>
+          </div>
+          <div class="dface dsr"><div class="dgbtn"></div></div>
+          <div class="dface dsl"></div>
+          <div class="dface dsb"><div class="dspk"></div><div class="dspk"></div><div class="dusbc"></div><div class="dspk"></div><div class="dspk"></div></div>
+          <div class="dface dst"></div>
+        </div>
+      </div>
+      <div class="devshadow"></div>
+      <div class="specstrip reveal d3">
+        <div class="sps"><span>95×62</span>×10.5mm</div><div class="spd"></div>
+        <div class="sps"><span>85g</span></div><div class="spd"></div>
+        <div class="sps"><span>3.5"</span>IPS</div><div class="spd"></div>
+        <div class="sps"><span>USB-C</span></div><div class="spd"></div>
+        <div class="sps"><span>🧲</span>Magnetic</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="fpanel fp-r reveal d3">
+      <div class="ftile" data-c="dc-me"><div class="fic">🏥</div><div><div class="fttl">Medical Card</div><div class="fdsc">MySejahtera health records</div></div></div>
+      <div class="ftile" data-c="transit"><div class="fic">🚌</div><div><div class="fttl">Access & Transit</div><div class="fdsc">Building passes, transport, memberships</div></div></div>
+      <div class="ftile" data-c="secure"><div class="fic">🛡️</div><div><div class="fttl">Secure & Anti-Theft</div><div class="fdsc">Remote lock, geo-fence, alarm</div></div></div>
+      <div class="ftile" data-c="battery"><div class="fic">🔋</div><div><div class="fttl">7-Day Battery</div><div class="fdsc">1500mAh, 30-day standby</div></div></div>
+      <div class="ftile" data-c="cloud"><div class="fic">☁️</div><div><div class="fttl">Encrypted Cloud</div><div class="fdsc">AES-256 backup, instant sync</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="hiw" class="pad-alt">
+  <div class="section-wrap">
+    <div class="ey reveal">How It Works</div>
+    <div class="hdl reveal d1" style="font-size:clamp(2rem,5vw,3.6rem);">Five steps to <em>unlock your world.</em></div>
+    <div class="steps-row">
+      <div class="step-col reveal d1"><div class="step-n">1</div><div class="step-ico">⏰</div><div class="step-ttl">Wake Up</div><div class="step-dsc">Press side button or tap screen to activate.</div></div>
+      <div class="step-arr reveal d1">→</div>
+      <div class="step-col reveal d2"><div class="step-n">2</div><div class="step-ico">👤</div><div class="step-ttl">Face Scan</div><div class="step-dsc">Face ID authenticates in 0.3 seconds.</div></div>
+      <div class="step-arr reveal d2">→</div>
+      <div class="step-col reveal d3"><div class="step-n">3</div><div class="step-ico">🔓</div><div class="step-ttl">Access</div><div class="step-dsc">All cards & passes instantly ready.</div></div>
+      <div class="step-arr reveal d3">→</div>
+      <div class="step-col reveal d4"><div class="step-n">4</div><div class="step-ico">📡</div><div class="step-ttl">Tap to Pay</div><div class="step-dsc">Tap any NFC terminal to pay or verify.</div></div>
+      <div class="step-arr reveal d4">→</div>
+      <div class="step-col reveal d5"><div class="step-n">5</div><div class="step-ico">⚡</div><div class="step-ttl">Quick Switch</div><div class="step-dsc">Swipe to switch cards instantly.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STORE ══ -->
+<section id="store" class="pad">
+  <div class="section-wrap">
+    <div class="ey reveal">What You Can Store</div>
+    <div class="hdl reveal d1" style="font-size:clamp(2rem,5vw,3.4rem);">Everything in <em>one pocket.</em></div>
+    <div class="sub reveal d2" style="max-width:520px;margin:0 auto;">One device replaces every card in your wallet — government IDs, bank cards, health records, and more.</div>
+    <div class="store-grid">
+      <div class="sc reveal d1"><div class="sc-ico">🇲🇾</div><div class="sc-name">MyKad / National ID</div><div class="sc-desc">Malaysian identity card</div><div class="sc-badge">GOVERNMENT</div></div>
+      <div class="sc reveal d2"><div class="sc-ico">💳</div><div class="sc-name">Bank Cards</div><div class="sc-desc">VISA, Mastercard, debit & credit</div><div class="sc-badge">PAYMENT</div></div>
+      <div class="sc reveal d3"><div class="sc-ico">🎓</div><div class="sc-name">Student ID</div><div class="sc-desc">University IDs & campus access</div><div class="sc-badge">EDUCATION</div></div>
+      <div class="sc reveal d4"><div class="sc-ico">🚗</div><div class="sc-name">Driving License</div><div class="sc-desc">JPJ-accepted Class D licence</div><div class="sc-badge">TRANSPORT</div></div>
+      <div class="sc reveal d1"><div class="sc-ico">🚌</div><div class="sc-name">Access Pass</div><div class="sc-desc">Building, transit, parking</div><div class="sc-badge">ACCESS</div></div>
+      <div class="sc reveal d2"><div class="sc-ico">🏆</div><div class="sc-name">Membership</div><div class="sc-desc">Loyalty cards, gym, library</div><div class="sc-badge">LIFESTYLE</div></div>
+      <div class="sc reveal d3"><div class="sc-ico">🏥</div><div class="sc-name">Health Info</div><div class="sc-desc">MySejahtera & vaccination</div><div class="sc-badge">HEALTHCARE</div></div>
+      <div class="sc reveal d4"><div class="sc-ico">➕</div><div class="sc-name">And More…</div><div class="sc-desc">Any NFC or QR credential</div><div class="sc-badge">EXPANDABLE</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECURITY ══ -->
+<section id="sec" class="pad-alt">
+  <div class="section-2col">
+    <div>
+      <div class="ey reveal">Security</div>
+      <div class="hdl reveal d1" style="font-size:clamp(2rem,4vw,3.2rem);">Secure &<br><em>Anti-Theft.</em></div>
+      <div class="gline reveal d2"></div>
+      <div class="sub reveal d2" style="max-width:380px;">Advanced protection keeps your data safe — even if the device is lost or stolen.</div>
+      <ul class="sec-list">
+        <li class="sec-item reveal d2"><div class="seico">🔒</div><div><div class="sett">Remote Lock</div><div class="setd">Lock instantly from the companion app, anywhere in the world.</div></div></li>
+        <li class="sec-item reveal d3"><div class="seico">📍</div><div><div class="sett">Real-Time Tracking</div><div class="setd">See your wallet's exact GPS location on a live map.</div></div></li>
+        <li class="sec-item reveal d4"><div class="seico">📡</div><div><div class="sett">Geo-Fencing Alert</div><div class="setd">Instant notification when OneID leaves your safe zone.</div></div></li>
+        <li class="sec-item reveal d5"><div class="seico">🔔</div><div><div class="sett">Alarm System</div><div class="setd">Loud on-device alarm helps you locate it instantly.</div></div></li>
+      </ul>
+      <div class="sec-badges reveal d5">
+        <div class="sbadge">AES-256 Encrypted</div>
+        <div class="sbadge">On-Device Biometrics</div>
+        <div class="sbadge">Zero Cloud Exposure</div>
+      </div>
+    </div>
+    <div class="reveal d3">
+      <div class="map-box">
+        <div class="map-inner">
+          <div class="mgrid"></div>
+          <div class="mroad-h" style="top:35%;left:0;right:0;"></div>
+          <div class="mroad-h" style="top:65%;left:0;right:0;"></div>
+          <div class="mroad-v" style="left:30%;top:0;bottom:0;"></div>
+          <div class="mroad-v" style="left:70%;top:0;bottom:0;"></div>
+          <div class="mpin"><div class="mring"><div class="mdot"></div></div></div>
+        </div>
+        <div class="mlabel"><strong>Device Located</strong>Dataran Shah Alam · 2 min ago</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EMERGENCY SOS — REDESIGNED ══ -->
+<section id="sos" class="pad">
+  <div class="sos-wrap">
+    <div class="ey reveal" style="text-align:center;">Emergency Safety</div>
+    <div class="hdl reveal d1" style="font-size:clamp(2rem,5vw,3.4rem);text-align:center;">Press &amp; hold.<br><em>Help is on its way.</em></div>
+    <div class="sub reveal d2" style="max-width:600px;margin:.8rem auto 0;text-align:center;">OneID incorporates a dedicated Emergency SOS button — press and hold for 3 seconds to instantly call <strong style="color:#c62828;">999</strong>, no unlock required. Designed for the moments that matter most.</div>
+
+    <div class="sos-grid reveal d2">
+
+      <!-- LEFT: button demo + call card -->
+      <div class="sos-button-demo">
+        <div class="sos-btn">📞<div class="sos-btn-label">SOS</div></div>
+        <div class="sos-btn-hint">Hold the dedicated SOS button<br>for 3 seconds to activate</div>
+
+        <div class="sos-call-card">
+          <div class="sos-call-top">
+            <div class="sos-call-icon">📲</div>
+            <div>
+              <div class="sos-call-num">999</div>
+              <div class="sos-call-sub">EMERGENCY SERVICES</div>
+            </div>
+          </div>
+          <div class="sos-call-status">
+            <div class="sos-status-dot"></div>
+            Calling automatically · No unlock needed
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: feature info cards -->
+      <div class="sos-info-col">
+        <div class="sos-card red">
+          <div class="sos-card-head"><div class="sos-card-ico">🚑</div><div class="sos-card-ttl">Instant 999 Connection</div></div>
+          <div class="sos-card-body">A single press-and-hold triggers a direct call to emergency services — bypassing Face ID, screen navigation, and all menus. Faster than a smartphone in a crisis.</div>
+          <div class="sos-badge-row">
+            <div class="sos-badge">No unlock needed</div>
+            <div class="sos-badge">3-second activation</div>
+          </div>
+        </div>
+
+        <div class="sos-card">
+          <div class="sos-card-head"><div class="sos-card-ico">👴</div><div class="sos-card-ttl">Built for Everyone</div></div>
+          <div class="sos-card-body">Especially beneficial for elderly individuals, students, solo travellers, and users in high-risk situations — OneID provides a simplified, reliable emergency response that smartphones cannot match.</div>
+        </div>
+
+        <div class="sos-card">
+          <div class="sos-card-head"><div class="sos-card-ico">🛡️</div><div class="sos-card-ttl">Safety Companion, Not Just a Wallet</div></div>
+          <div class="sos-card-body">OneID extends far beyond digital identity and payments. The Emergency SOS feature transforms it into a personal safety device — a reliable companion for accidents, medical emergencies, and security threats.</div>
+        </div>
+
+        <div class="sos-card">
+          <div class="sos-card-head"><div class="sos-card-ico">📋</div><div class="sos-card-ttl">Who It Protects</div></div>
+          <div class="sos-card-body">Elderly individuals · Students on campus · Solo travellers · People with medical conditions · Anyone who may need immediate assistance in an emergency.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MAGNETIC BACK ══ -->
+<section id="magnet" class="pad-alt">
+  <div class="mag-grid">
+    <!-- Visual -->
+    <div class="mag-visual reveal d1">
+      <div class="mag-phone">
+        <!-- magsafe ring visible on phone back -->
+        <div class="mag-phone-ring"></div>
+        <!-- oneid snapped on -->
+        <div class="mag-oneid">OneID</div>
+        <div style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:1.8rem;">📱</div>
+      </div>
+      <div class="mag-label">🧲 Snap. Attach. Go.</div>
+    </div>
+
+    <!-- Text -->
+    <div>
+      <div class="ey reveal">New Feature</div>
+      <div class="hdl reveal d1" style="font-size:clamp(2rem,4vw,3rem);">Magnetic back.<br><em>Attaches to your phone.</em></div>
+      <div class="gline reveal d2"></div>
+      <div class="sub reveal d2" style="max-width:400px;">OneID features a built-in magnetic attachment system on the back panel — compatible with MagSafe and magnetic phone cases. Simply snap OneID onto your phone for convenient carry.</div>
+
+      <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.8rem;" class="reveal d3">
+        <div class="sec-item">
+          <div class="seico">🧲</div>
+          <div><div class="sett">MagSafe Compatible</div><div class="setd">Strong magnetic ring on the back attaches securely to iPhone MagSafe and compatible Android cases.</div></div>
+        </div>
+        <div class="sec-item">
+          <div class="seico">🤝</div>
+          <div><div class="sett">Always Within Reach</div><div class="setd">Keep OneID attached to your phone — one motion to grab both. Never forget your wallet again.</div></div>
+        </div>
+        <div class="sec-item">
+          <div class="seico">✂️</div>
+          <div><div class="sett">Detaches Instantly</div><div class="setd">One clean pull separates OneID from your phone when needed. No clips, no cases, no hassle.</div></div>
+        </div>
+        <div class="sec-item">
+          <div class="seico">🔋</div>
+          <div><div class="sett">No Wireless Charging Interference</div><div class="setd">Magnetic system is optimised to avoid disrupting wireless charging on compatible devices.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SPECS + COLORS ══ -->
+<section id="specs" class="pad">
+  <div class="section-2col">
+    <div>
+      <div class="ey reveal">Specifications</div>
+      <div class="hdl reveal d1" style="font-size:clamp(2rem,4vw,3.2rem);">Premium.<br><em>Slim. Modern.</em></div>
+      <div class="spec-table reveal d2">
+        <div class="spec-row"><div class="spk">Display</div><div class="spv">3.5" IPS Touch Screen</div></div>
+        <div class="spec-row"><div class="spk">Authentication</div><div class="spv g">Face ID · Liveness Detection</div></div>
+        <div class="spec-row"><div class="spk">NFC</div><div class="spv">13.56 MHz</div></div>
+        <div class="spec-row"><div class="spk">Battery</div><div class="spv g">1500mAh · Up to 7 Days</div></div>
+        <div class="spec-row"><div class="spk">Charging</div><div class="spv">USB Type-C</div></div>
+        <div class="spec-row"><div class="spk">Dimensions</div><div class="spv">95 × 62 × 10.5 mm</div></div>
+        <div class="spec-row"><div class="spk">Weight</div><div class="spv">85 g</div></div>
+        <div class="spec-row"><div class="spk">Material</div><div class="spv">Aluminium · Vegan Leather</div></div>
+        <div class="spec-row"><div class="spk">Connectivity</div><div class="spv">NFC · WiFi · Bluetooth</div></div>
+        <div class="spec-row"><div class="spk">Back Magnet</div><div class="spv g">MagSafe Compatible</div></div>
+        <div class="spec-row"><div class="spk">Emergency SOS</div><div class="spv g">Direct call to 999</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="ey reveal">Color Options</div>
+      <div class="color-opts reveal d2">
+        <div class="copt"><div class="cswatch sw-mk"><div class="sw-shine"></div></div><div><div class="cname">Midnight Black</div><div class="csub">Matte titanium finish</div></div></div>
+        <div class="copt"><div class="cswatch sw-sg"><div class="sw-shine"></div></div><div><div class="cname">Space Gray</div><div class="csub">Brushed aluminium</div></div></div>
+        <div class="copt"><div class="cswatch sw-cg"><div class="sw-shine"></div></div><div><div class="cname">Champagne Gold</div><div class="csub">Limited edition</div></div></div>
+      </div>
+      <div class="ey reveal d3" style="margin-top:2rem;">Perfect For</div>
+      <div class="tgrid">
+        <div class="tcard reveal d3"><div class="tico">🎓</div><div><div class="tname">Students</div><div class="tdesc">ID, access & discounts</div></div></div>
+        <div class="tcard reveal d4"><div class="tico">💼</div><div><div class="tname">Working Adults</div><div class="tdesc">Cards, office, commute</div></div></div>
+        <div class="tcard reveal d3"><div class="tico">✈️</div><div><div class="tname">Travellers</div><div class="tdesc">Transit, passport, pay</div></div></div>
+        <div class="tcard reveal d4"><div class="tico">🧘</div><div><div class="tname">Minimalists</div><div class="tdesc">One device. Everything.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section id="cta">
+  <div class="cta-logo reveal"><em>One Device.</em><br>One Identity.<br>One Life.</div>
+  <div class="cta-tag reveal d1">U N L O C K &nbsp; Y O U R &nbsp; W O R L D</div>
+  <div class="cta-pills reveal d2">
+    <div class="cpill">🔐 Maximum Security</div>
+    <div class="cpill">⚡ Seamless Experience</div>
+    <div class="cpill">🚨 Emergency SOS → 999</div>
+    <div class="cpill">🧲 Magnetic Attachment</div>
+    <div class="cpill">🌐 Future-Ready</div>
+  </div>
+  <div class="cta-contact reveal d3">invest@oneid.my</div>
+  <div class="cta-web reveal d4">W W W . O N E I D . M Y</div>
+</section>
+
+<footer>
+  <div>© 2025 <span>OneID</span> Sdn Bhd · Designed in Malaysia</div>
+  <div>CE &nbsp;·&nbsp; FCC &nbsp;·&nbsp; SIRIM</div>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── 3D DRAG ──
+const dev = document.getElementById('dev');
+let drag=false, sx=0, sy=0, ry=-18, rx=5;
+dev.addEventListener('mousedown', e => { drag=true; sx=e.clientX; sy=e.clientY; dev.classList.add('dragging'); dev.style.animation='none'; });
+window.addEventListener('mousemove', e => { if(!drag)return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=e.clientX; sy=e.clientY; ry+=dx*.5; rx-=dy*.3; rx=Math.max(-28,Math.min(28,rx)); dev.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`; });
+window.addEventListener('mouseup', () => { if(!drag)return; drag=false; dev.classList.remove('dragging'); setTimeout(()=>{ dev.style.animation=''; dev.style.transform=''; }, 2500); });
+dev.addEventListener('touchstart', e => { drag=true; sx=e.touches[0].clientX; sy=e.touches[0].clientY; dev.classList.add('dragging'); dev.style.animation='none'; });
+dev.addEventListener('touchmove', e => { if(!drag)return; e.preventDefault(); const dx=e.touches[0].clientX-sx, dy=e.touches[0].clientY-sy; sx=e.touches[0].clientX; sy=e.touches[0].clientY; ry+=dx*.5; rx-=dy*.3; rx=Math.max(-28,Math.min(28,rx)); dev.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`; }, {passive:false});
+dev.addEventListener('touchend', () => { drag=false; dev.classList.remove('dragging'); setTimeout(()=>{ dev.style.animation=''; dev.style.transform=''; }, 2500); });
+
+// ── FEATURE TILES ──
+const cmap = {'dc-mk':'dc-mk','dc-vi':'dc-vi','dc-mc':'dc-mc','dc-dl':'dc-dl','dc-st':'dc-st','dc-me':'dc-me'};
+document.querySelectorAll('.ftile').forEach(f => {
+  f.addEventListener('click', () => {
+    document.querySelectorAll('.ftile').forEach(x => x.classList.remove('on'));
+    f.classList.add('on');
+    document.querySelectorAll('.dcard').forEach(c => c.classList.remove('lit'));
+    const id = cmap[f.dataset.c];
+    if(id) document.getElementById(id)?.classList.add('lit');
+  });
+});
+</script>
+</body>
+</html>
